@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,7 +90,7 @@ export function install(stopRunning: () => void): void {
 export function start(): void {
   if (process.platform === "linux") run("systemctl", "--user", "start", NAME);
   else if (process.platform === "darwin") run("launchctl", "bootstrap", domain(), plistFile);
-  else run("cmd", "/c", "start", "", "/b", "conhost.exe", "--headless", process.execPath, cli, "run");
+  else spawn(process.execPath, [cli, "run"], { detached: true, stdio: "ignore", windowsHide: true }).unref();
 }
 
 export function stop(): void {
