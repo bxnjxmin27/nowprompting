@@ -1,7 +1,7 @@
-// Draws every image in assets/: one animated GIF per agent and activity. Needs ffmpeg.
+// Draws every image in assets/: one animated GIF per agent and activity, and the logo badges. Needs ffmpeg.
 import { Resvg } from "@resvg/resvg-js";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const SIZE = 256;
 const FRAMES = 24;
@@ -14,9 +14,24 @@ const COLORS: Record<string, [string, string]> = {
   opencode: ["#f4f4f5", "#b4b4bd"],
   antigravity: ["#7fe0ff", "#2f8ff0"],
   cursor: ["#ffe08a", "#f0ac2b"],
+  vibe: ["#ffa06b", "#f0431a"],
+  qwen: ["#eab0ff", "#a540ee"],
   grok: ["#d6c4ff", "#9468f0"],
   gemini: ["#9fd0ff", "#7a7cf5"],
   agent: ["#9ff0c4", "#2fbf7d"],
+};
+
+/** Files in @lobehub/icons-static-svg. */
+const LOGOS: Record<string, string> = {
+  claude: "claudecode-color",
+  codex: "codex-color",
+  opencode: "opencode",
+  antigravity: "antigravity-color",
+  cursor: "cursor",
+  vibe: "mistral-color",
+  qwen: "qwen-color",
+  grok: "grok",
+  gemini: "geminicli-color",
 };
 
 const wave = (t: number, phase = 0) => Math.sin((t + phase) * Math.PI * 2);
@@ -121,6 +136,14 @@ if (!only || only === "icon") {
   SCENES.icon = () => cursor({ y: 226, scale: 1.9 });
   writeFileSync(`${out}icon.png`, new Resvg(frame("icon", 0, COLORS.agent!), { fitTo: { mode: "width", value: 1024 } }).render().asPng());
   delete SCENES.icon;
+}
+const icons = new URL("../node_modules/@lobehub/icons-static-svg/icons/", import.meta.url);
+for (const [agent, name] of Object.entries(LOGOS)) {
+  if (only && only !== agent && only !== "logos") continue;
+  // Discord cuts the badge to a circle, so the logo keeps away from the corners.
+  const logo = readFileSync(new URL(`${name}.svg`, icons), "utf8").replace(/<svg[^>]*>/, '<svg x="50" y="50" width="156" height="156" viewBox="0 0 24 24" color="#fff" fill="#fff" fill-rule="evenodd">');
+  const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="${agent === "qwen" ? "#eceeff" : "#1b1c22"}"/>${logo}</svg>`;
+  writeFileSync(`${out}logo-${agent}.png`, new Resvg(badge).render().asPng());
 }
 for (const [agent, colors] of Object.entries(COLORS)) {
   if (only && only !== agent) continue;

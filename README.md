@@ -1,14 +1,25 @@
 # nowprompting
 
-**Like "now playing", but for your AI coding agents.** Discord Rich Presence for T3 Code, Claude Code, Codex and OpenCode.
+**Like "now playing", but for your AI coding agents.** Discord Rich Presence for Claude Code, Codex, Cursor, Antigravity, OpenCode, Mistral Vibe, Qwen Code and T3 Code.
 
 <p>
 <img src="assets/claude-thinking.gif" width="120" alt="Thinking">
 <img src="assets/codex-writing.gif" width="120" alt="Writing code">
 <img src="assets/opencode-running.gif" width="120" alt="Running commands">
 <img src="assets/antigravity-reading.gif" width="120" alt="Reading the code">
-<img src="assets/grok-waiting.gif" width="120" alt="Waiting for a human">
-<img src="assets/gemini-done.gif" width="120" alt="Just finished">
+<img src="assets/vibe-waiting.gif" width="120" alt="Waiting for a human">
+<img src="assets/qwen-done.gif" width="120" alt="Just finished">
+</p>
+<p>
+<img src="assets/logo-claude.png" width="40" alt="Claude Code">
+<img src="assets/logo-codex.png" width="40" alt="Codex">
+<img src="assets/logo-cursor.png" width="40" alt="Cursor">
+<img src="assets/logo-antigravity.png" width="40" alt="Antigravity">
+<img src="assets/logo-opencode.png" width="40" alt="OpenCode">
+<img src="assets/logo-vibe.png" width="40" alt="Mistral Vibe">
+<img src="assets/logo-qwen.png" width="40" alt="Qwen Code">
+<img src="assets/logo-grok.png" width="40" alt="Grok">
+<img src="assets/logo-gemini.png" width="40" alt="Gemini CLI">
 </p>
 
 - **One install.** It finds your agents by itself. No hooks, no plugins, no config per tool.
@@ -60,7 +71,7 @@ Reading activity means opening the agents' local session files, and those do con
 | `showElapsed` | on | Timer |
 | `showButton` | on | Button that links here |
 | `ignore` | | Folders to keep secret, for example `~/work, ~/clients` |
-| `disabled` | | Sources to switch off: `t3code`, `claude-code`, `codex`, `opencode` |
+| `disabled` | | Sources to switch off: `t3code`, `claude-code`, `codex`, `opencode`, `antigravity`, `cursor`, `qwen`, `vibe` |
 | `clientId`, `artUrl` | | Your own Discord application and images |
 
 A settings file with a mistake in it pauses sharing instead of falling back to the defaults.
@@ -73,14 +84,25 @@ A settings file with a mistake in it pauses sharing instead of falling back to t
 | Claude Code | `~/.claude/sessions`, `~/.claude/projects` |
 | Codex (CLI, IDE, desktop) | `~/.codex/sessions` |
 | OpenCode 2 | `~/.local/share/opencode/opencode.db` |
+| Antigravity | `~/.gemini/antigravity` |
+| Cursor (editor and CLI) | `~/.cursor/projects/*/agent-transcripts` |
+| Qwen Code | `~/.qwen/projects`, `~/.qwen/sessions` |
+| Mistral Vibe 3 | `~/.vibe/logs/session` |
+
+Grok and Gemini CLI are shown when they run inside T3 Code.
 
 These files are not official interfaces, so an update of an agent can break its detection until it is fixed here. The other agents keep working.
 
-Known limits: agents on another machine are not seen, only the ones on the computer where Discord runs. Codex does not record when it waits for an approval, so that shows as running.
+Known limits:
+
+- Agents on another machine are not seen, only the ones on the computer where Discord runs.
+- Codex, Qwen Code and Antigravity do not record when they wait for an approval, so that shows as running.
+- Cursor and Antigravity do not record the model.
+- Cursor support follows its file format but has not been tried with a real Cursor installation yet. Reports are welcome.
 
 ## Add an agent
 
-Write a class with one method, `poll()`, that returns the sessions working right now, and add it to [`src/sources/index.ts`](src/sources/index.ts). [`opencode.ts`](src/sources/opencode.ts) is a good example. Then give it a name and a colour in [`src/agents.ts`](src/agents.ts) and [`scripts/art.ts`](scripts/art.ts).
+Write a class with one method, `poll()`, that returns the sessions working right now, and add it to [`src/sources/index.ts`](src/sources/index.ts). If the agent writes a JSONL log, extend `LogSource`: [`qwen.ts`](src/sources/qwen.ts) is a good example. For a database see [`opencode.ts`](src/sources/opencode.ts). Then give it a name and a colour in [`src/agents.ts`](src/agents.ts) and [`scripts/art.ts`](scripts/art.ts).
 
 ```sh
 npm install
@@ -91,4 +113,4 @@ npm run art          # redraws assets/, needs ffmpeg
 
 ## Credits
 
-The mascot is a text cursor with eyes and was drawn for this project. nowprompting is not affiliated with Discord or the makers of the agents. MIT licensed.
+The mascot is a text cursor with eyes and was drawn for this project. The small agent logos come from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT). They are trademarks of their owners and only show which agent is running. nowprompting is not affiliated with Discord or the makers of the agents. MIT licensed.

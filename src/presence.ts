@@ -10,7 +10,7 @@ export interface DiscordActivity {
   details: string;
   state: string;
   timestamps?: { start: number };
-  assets: { large_image: string; large_text: string };
+  assets: { large_image: string; large_text: string; small_image?: string; small_text?: string };
   buttons?: { label: string; url: string }[];
 }
 
@@ -74,6 +74,7 @@ function build(session: AgentSession, activity: Activity | "done", others: numbe
     state: clip(state),
     assets: { large_image: `${config.artUrl}/${agent.art}-${activity}.gif`, large_text: clip(host ? `${agent.name} in ${host}` : agent.name) },
   };
+  if (agent.art !== "agent") Object.assign(result.assets, { small_image: `${config.artUrl}/logo-${agent.art}.png`, small_text: agent.name });
   if (config.showElapsed && activity !== "done") result.timestamps = { start: session.startedAt };
   if (config.showButton) result.buttons = [{ label: "What is this?", url: HOMEPAGE }];
   return result;

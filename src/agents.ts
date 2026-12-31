@@ -7,6 +7,8 @@ export const AGENTS: Record<string, { name: string; art: string }> = {
   opencode: { name: "OpenCode", art: "opencode" },
   antigravity: { name: "Antigravity", art: "antigravity" },
   cursor: { name: "Cursor", art: "cursor" },
+  vibe: { name: "Mistral Vibe", art: "vibe" },
+  qwen: { name: "Qwen Code", art: "qwen" },
   grok: { name: "Grok", art: "grok" },
   gemini: { name: "Gemini CLI", art: "gemini" },
 };
@@ -16,9 +18,10 @@ export function agentInfo(agent: string): { name: string; art: string } {
 }
 
 const TOOL_ACTIVITY: [Activity, RegExp][] = [
-  ["waiting", /^(askuserquestion|exitplanmode|question|request_user_input)$/],
+  ["waiting", /^(ask_?user_?question|ask_?question|ask_user|exit_?plan_?mode|question|request_user_input)$/],
+  ["thinking", /todo|update_plan|update_steps/],
   ["browsing", /web|browse|chrome|playwright|fetch/],
-  ["writing", /edit|write(?!_stdin)|patch|file_change|create_file|str_replace/],
+  ["writing", /edit|write(?!_stdin)|patch|file_change|create_file|replace|delete_file/],
   ["reading", /^(read|glob|grep|ls|list|lsp|view|cat|find|tool_?search|codebase_search|file_search|view_image)|(^|_)(read|search|list)(_|$)/],
   ["running", /bash|shell|exec|command|terminal|powershell|stdin|execute/],
 ];

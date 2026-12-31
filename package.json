@@ -1,6 +1,6 @@
 {
   "name": "nowprompting",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Discord Rich Presence for your AI coding agents. One install, no hooks, nothing leaves your machine.",
   "license": "MIT",
   "type": "module",
@@ -23,6 +23,10 @@
     "claude-code",
     "codex",
     "opencode",
+    "cursor",
+    "antigravity",
+    "mistral-vibe",
+    "qwen-code",
     "t3-code",
     "ai-agents"
   ],
@@ -34,6 +38,7 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
+    "@lobehub/icons-static-svg": "^1.107.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"

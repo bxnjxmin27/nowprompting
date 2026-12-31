@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { test } from "node:test";
-import { modelName, toolActivity } from "../src/agents.ts";
+import { AGENTS, modelName, toolActivity } from "../src/agents.ts";
 import { DEFAULTS, parseConfig, parseValue } from "../src/config.ts";
 import { home } from "../src/paths.ts";
 import { Presence } from "../src/presence.ts";
 import { mergeSessions, pickSession } from "../src/select.ts";
+import type { AgentSession } from "../src/types.ts";
 import { config, session } from "./helpers.ts";
 
 test("model names are readable", () => {
@@ -27,7 +29,8 @@ test("tool names map to activities", () => {
     Edit: "writing", Write: "writing", apply_patch: "writing", file_change: "writing", NotebookEdit: "writing",
     Read: "reading", Grep: "reading", glob: "reading", ToolSearch: "reading", file_search: "reading",
     WebSearch: "browsing", web_search: "browsing", webfetch: "browsing", mcp__browse__execute: "browsing",
-    AskUserQuestion: "waiting", question: "waiting",
+    AskUserQuestion: "waiting", question: "waiting", ask_user_question: "waiting", AskQuestion: "waiting", TodoWrite: "thinking",
+    StrReplace: "writing", replace_file_content: "writing", write_to_file: "writing", run_shell_command: "running", list_directory: "reading", view_file: "reading",
   };
   for (const [tool, activity] of Object.entries(cases)) assert.equal(toolActivity(tool), activity, tool);
 });
@@ -108,6 +111,27 @@ test("ignored folders", () => {
   assert.equal(visible(`${home}/client/x`, ["~/client"]), false);
   assert.equal(visible(undefined, ["/work"]), false, "unknown folder stays hidden");
   assert.equal(visible(undefined, []), true);
+});
+
+test("agents that only record a folder slug", () => {
+  const cursor = session({ id: "c", source: "cursor", agent: "cursor", cwd: undefined, folderSlug: "home-me-my-app" });
+  const ids = (others: AgentSession[], ignore: string[] = []) => mergeSessions([cursor, ...others], config({ ignore })).map((s) => s.id);
+  assert.deepEqual(ids([session({ agent: "cursor", cwd: "/home/me/my.app" })]), ["t3code:1"], "T3 Code shows it already");
+  assert.deepEqual(ids([session({ agent: "cursor", cwd: "/home/me/other" })]), ["c", "t3code:1"]);
+  assert.deepEqual(ids([], ["/home/me/other"]), ["c"]);
+  assert.deepEqual(ids([], ["/home/me"]), []);
+  assert.deepEqual(ids([], ["/home/me/my.app/"]), []);
+});
+
+test("every agent has all its images", () => {
+  const shown = new Set(readdirSync(new URL("../assets/", import.meta.url)));
+  for (const agent of [...Object.keys(AGENTS), "something-new"]) {
+    const presence = new Presence();
+    const images = (["thinking", "writing", "running", "reading", "browsing", "waiting"] as const).map((activity) => presence.update([session({ agent, activity })], config(), 1000)!.assets);
+    images.push(presence.update([], config(), 1000)!.assets);
+    for (const { large_image, small_image } of images) for (const url of [large_image, small_image]) if (url) assert.ok(shown.has(url.split("/").pop()!), url);
+    assert.equal(images[0]!.small_image !== undefined, agent !== "something-new");
+  }
 });
 
 test("broken settings are refused instead of falling back", () => {

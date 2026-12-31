@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { toolActivity } from "../agents.ts";
 import { home } from "../paths.ts";
 import type { Activity, AgentSession, Source } from "../types.ts";
-import { processAlive } from "./claude-code.ts";
+import { processAlive } from "./files.ts";
 import { ReadOnlyDb } from "./sqlite.ts";
 
 const P = "orchestration_v2_projection_";
@@ -23,7 +23,7 @@ const SUBAGENTS = `SELECT child_thread_id AS child FROM ${P}subagents
   WHERE thread_id = ? AND status IN ('pending', 'preparing', 'starting', 'running', 'waiting')`;
 
 const scratch = /[\\/]\.t3[\\/]scratch[\\/]/;
-const PROVIDERS: Record<string, string> = { claudeAgent: "claude" };
+const PROVIDERS: Record<string, string> = { claudeAgent: "claude", acpRegistry_mistral_vibe: "vibe", acpRegistry_qwen_code: "qwen" };
 
 /** T3 Code runs many agents and stores its state in SQLite, which is opened read-only here. */
 export class T3CodeSource implements Source {

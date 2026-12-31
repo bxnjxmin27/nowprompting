@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { toolActivity } from "../agents.ts";
 import { JsonlTail } from "../jsonl.ts";
 import { home } from "../paths.ts";
 import type { Activity, AgentSession, Source } from "../types.ts";
+import { list, processMatches, readJson } from "./files.ts";
 
 interface Transcript {
   tail: JsonlTail;
@@ -97,44 +98,5 @@ export class ClaudeCodeSource implements Source {
       if (statSync(file, { throwIfNoEntry: false })?.isFile()) return file;
     }
     return undefined;
-  }
-}
-
-export function list(folder: string): string[] {
-  try {
-    return readdirSync(folder);
-  } catch {
-    return [];
-  }
-}
-
-function readJson(file: string): Record<string, any> | undefined {
-  try {
-    const value: unknown = JSON.parse(readFileSync(file, "utf8"));
-    return value && typeof value === "object" ? value : undefined;
-  } catch {
-    return undefined; // being rewritten, or gone
-  }
-}
-
-export function processAlive(pid: unknown): boolean {
-  if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
-/** Files of crashed sessions stay behind and their pid may be reused, so compare the start time where we can. */
-function processMatches(pid: unknown, procStart: unknown): boolean {
-  if (!processAlive(pid)) return false;
-  if (process.platform !== "linux" || typeof procStart !== "string") return true;
-  try {
-    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-    return stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19] === procStart;
-  } catch {
-    return false;
   }
 }
