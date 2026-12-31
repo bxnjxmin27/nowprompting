@@ -23,7 +23,7 @@ function isIgnored(cwd: string | undefined, ignore: string[]): boolean {
   });
 }
 
-/** The session to show. Sticks to the current one while it works, otherwise the newest. */
-export function pickSession(sessions: AgentSession[], currentId?: string): AgentSession | undefined {
-  return sessions.find((s) => s.id === currentId) ?? sessions.toSorted((a, b) => b.startedAt - a.startedAt)[0];
+/** The session to show: the latest request, because that is what the user is doing right now. */
+export function pickSession(sessions: AgentSession[]): AgentSession | undefined {
+  return sessions.toSorted((a, b) => b.startedAt - a.startedAt)[0];
 }

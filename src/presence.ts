@@ -24,33 +24,37 @@ const LABEL: Record<Activity | "done", string> = {
   done: "Just finished",
 };
 const HOSTS: Record<string, string> = { t3code: "T3 Code" };
-/** How long "Just finished" stays up. */
+/** How long "Just finished" stays up, and how long when another agent is still working. */
 const DONE_MS = 45_000;
+const DONE_BUSY_MS = 10_000;
 
 /** Turns the working sessions into what Discord shows, or undefined for nothing. */
 export class Presence {
   #current?: AgentSession;
   #doneAt?: number;
 
+  /** Id of the session that is shown. */
+  get shown(): string | undefined {
+    return this.#current?.id;
+  }
+
   update(sessions: AgentSession[], config: Config, now: number): DiscordActivity | undefined {
     if (config.paused) {
       this.#current = undefined;
+      this.#doneAt = undefined;
       return undefined;
     }
-    const session = pickSession(sessions, this.#current?.id);
-    if (session) {
-      this.#current = session;
-      this.#doneAt = undefined;
-      return build(session, session.activity, sessions.length - 1, config);
+    const newest = pickSession(sessions);
+    const last = this.#current;
+    // The shown session ended and nothing newer started: say so, even if older ones still work.
+    // It is checked against the settings again, so a session that just became ignored does not linger.
+    if (last && !sessions.some((s) => s.id === last.id) && !(newest && newest.startedAt > last.startedAt) && mergeSessions([last], config).length) {
+      this.#doneAt ??= now;
+      if (now - this.#doneAt < (newest ? DONE_BUSY_MS : DONE_MS)) return build({ ...last, subagents: 0 }, "done", sessions.length, config);
     }
-    if (!this.#current) return undefined;
-    // Settings may have changed since, so an ignored or switched-off session must not linger as "finished".
-    this.#doneAt ??= now;
-    if (now - this.#doneAt < DONE_MS && mergeSessions([this.#current], config).length)
-      return build({ ...this.#current, subagents: 0 }, "done", 0, config);
-    this.#current = undefined;
+    this.#current = newest;
     this.#doneAt = undefined;
-    return undefined;
+    return newest && build(newest, newest.activity, sessions.length - 1, config);
   }
 }
 

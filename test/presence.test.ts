@@ -73,12 +73,22 @@ test("a session that becomes ignored vanishes at once", () => {
   assert.equal(presence.update([], config({ ignore: ["/work"] }), 1000), undefined);
 });
 
-test("the shown session stays while it works", () => {
-  const old = session({ id: "old", startedAt: 1 });
-  const fresh = session({ id: "new", startedAt: 2 });
-  assert.equal(pickSession([old, fresh])!.id, "new");
-  assert.equal(pickSession([old, fresh], "old")!.id, "old");
-  assert.equal(pickSession([], "old"), undefined);
+test("the latest request is shown, then the one still working", () => {
+  const presence = new Presence();
+  const long = session({ id: "long", startedAt: 1000 });
+  const chat = session({ id: "chat", startedAt: 2000, agent: "antigravity", model: "gemini-helium" });
+  const show = (sessions: Parameters<typeof mergeSessions>[0], now: number) => {
+    const { details, state } = presence.update(sessions, config(), now)!;
+    return `${details} | ${state}`;
+  };
+  assert.equal(show([long], 1000), "Claude Code · Opus 5.6 | Thinking");
+  assert.equal(show([long, chat], 2000), "Antigravity · Gemini Helium | Thinking · +1 agent");
+  assert.equal(show([long], 8000), "Antigravity · Gemini Helium | Just finished · +1 agent");
+  assert.equal(show([long], 17_000), "Antigravity · Gemini Helium | Just finished · +1 agent");
+  assert.equal(show([long], 18_000), "Claude Code · Opus 5.6 | Thinking");
+  const next = session({ id: "next", startedAt: 19_000 });
+  assert.equal(show([next], 19_000), "Claude Code · Opus 5.6 | Thinking", "a new request replaces the finished one at once");
+  assert.equal(pickSession([]), undefined);
 });
 
 test("an agent inside T3 Code is counted once", () => {

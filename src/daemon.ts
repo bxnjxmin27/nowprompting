@@ -7,8 +7,9 @@ import { mergeSessions } from "./select.ts";
 import type { AgentSession, Source } from "./types.ts";
 
 const POLL = 1500;
-/** Discord drops updates beyond roughly five per twenty seconds. */
+/** Discord drops updates beyond five per twenty seconds. Changes of activity use four, the fifth is for a new session. */
 const MIN_GAP = 5000;
+const JUMP_GAP = 20_000;
 /** The state file is rewritten at least this often, so others can tell a live daemon from a leftover file. */
 export const HEARTBEAT = 20_000;
 const RETRY = [5000, 10_000, 30_000, 60_000];
@@ -27,7 +28,8 @@ export interface DaemonOptions {
   config?: () => Config;
   connect?: (clientId: string) => Promise<DiscordClient>;
   poll?: number;
-  minGap?: number;
+  minGap?: () => number;
+  jumpGap?: number;
   retry?: number[];
 }
 
@@ -65,7 +67,7 @@ export function watchedConfig(log: (message: string) => void): () => Config {
 }
 
 export async function runDaemon(options: DaemonOptions, signal: AbortSignal): Promise<void> {
-  const { sources, stateFile, log = console.log, poll = POLL, minGap = MIN_GAP, retry = RETRY } = options;
+  const { sources, stateFile, log = console.log, poll = POLL, minGap = () => MIN_GAP, jumpGap = JUMP_GAP, retry = RETRY } = options;
   const getConfig = options.config ?? watchedConfig(log);
   const connect = options.connect ?? ((id: string) => DiscordClient.connect(id));
   const presence = new Presence();
@@ -77,6 +79,8 @@ export async function runDaemon(options: DaemonOptions, signal: AbortSignal): Pr
   let nextTry = 0;
   let sent = "";
   let sentAt = -Infinity;
+  let sentId: string | undefined;
+  let jumpedAt = -Infinity;
   let written = "";
   let writtenAt = 0;
 
@@ -134,7 +138,11 @@ export async function runDaemon(options: DaemonOptions, signal: AbortSignal): Pr
       }
       const text = JSON.stringify(activity ?? null);
       // Removing the activity is never delayed.
-      if (client && text !== sent && (!activity || Date.now() - sentAt >= minGap)) {
+      // A new session may skip the queue, so even a short chat shows up.
+      const jump = presence.shown !== sentId && Date.now() - jumpedAt >= jumpGap;
+      if (client && text !== sent && (!activity || jump || Date.now() - sentAt >= minGap())) {
+        if (jump) jumpedAt = Date.now();
+        sentId = presence.shown;
         if (activity || sent) client.setActivity(activity);
         sent = text;
         sentAt = Date.now();

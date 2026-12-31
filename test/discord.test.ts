@@ -85,6 +85,7 @@ test("the daemon shares, updates, reconnects and cleans up", async (t) => {
   const discord = new FakeDiscord(t, dir);
   let sessions: AgentSession[] = [];
   let settings: Config = config();
+  let minGap = 40;
   const logs: string[] = [];
   const abort = new AbortController();
   const broken = { id: "codex", poll: () => { throw new Error("format changed"); } };
@@ -95,7 +96,7 @@ test("the daemon shares, updates, reconnects and cleans up", async (t) => {
       log: (m) => logs.push(m),
       config: () => settings,
       connect: (id) => DiscordClient.connect(id, [discord.path]),
-      poll: 5, minGap: 40, retry: [10],
+      poll: 5, minGap: () => minGap, jumpGap: 0, retry: [10],
     },
     abort.signal,
   );
@@ -120,14 +121,20 @@ test("the daemon shares, updates, reconnects and cleans up", async (t) => {
   await until(() => last()?.state === "Reading the code", "latest state wins");
   assert.ok(discord.activities.length - before <= 1 + Math.ceil((Date.now() - changed) / 40), "updates are throttled");
 
+  minGap = 10_000;
+  sessions = [session({ activity: "reading" }), session({ id: "chat", agent: "antigravity", startedAt: 2000 })];
+  await until(() => last()?.details.startsWith("Antigravity"), "a new session does not wait for the throttle");
+  sessions = [session({ activity: "reading" })];
+  settings = config({ paused: true });
+  await until(() => last() === null, "pausing removes the activity");
+  minGap = 40;
+  settings = config();
+  await until(() => last()?.state === "Reading the code", "resuming shares again");
+
   for (const socket of discord.sockets) socket.destroy();
   discord.activities = [];
   await until(() => last()?.state === "Reading the code", "shares again after a reconnect");
 
-  settings = config({ paused: true });
-  await until(() => last() === null, "pausing removes the activity");
-  settings = config();
-  await until(() => last()?.state === "Reading the code", "resuming shares again");
   abort.abort();
   await daemon;
   assert.equal(last(), null, "stopping removes the activity");
