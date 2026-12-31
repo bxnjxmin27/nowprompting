@@ -31,7 +31,7 @@
     "check": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
     "art": "node scripts/art.ts",
-    "prepare": "npm run build"
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

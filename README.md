@@ -20,7 +20,7 @@
 You need [Node.js](https://nodejs.org) 22.13 or newer and the Discord desktop app.
 
 ```sh
-npm install -g github:bxnjxmin27/nowprompting
+npm install -g https://github.com/bxnjxmin27/nowprompting/releases/latest/download/nowprompting.tgz
 nowprompting install
 ```
 
