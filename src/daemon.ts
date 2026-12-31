@@ -90,6 +90,7 @@ export async function runDaemon(options: DaemonOptions, signal: AbortSignal): Pr
   };
 
   try {
+    report(undefined); // connecting can take a while, but we are already running
     while (!signal.aborted) {
       const now = Date.now();
       const config = getConfig();
