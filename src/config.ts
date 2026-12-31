@@ -4,7 +4,7 @@ import { configFile } from "./paths.ts";
 
 export const HOMEPAGE = "https://github.com/bxnjxmin27/nowprompting";
 /** Public Discord application ID. Not a secret. */
-export const DEFAULT_CLIENT_ID = "";
+export const DEFAULT_CLIENT_ID = "1588175583706353828";
 
 export const DEFAULTS = {
   paused: false,
