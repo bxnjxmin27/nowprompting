@@ -1,0 +1,41 @@
+{
+  "name": "nowprompting",
+  "version": "0.1.0",
+  "description": "Discord Rich Presence for your AI coding agents. One install, no hooks, nothing leaves your machine.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "nowprompting": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bxnjxmin27/nowprompting.git"
+  },
+  "keywords": [
+    "discord",
+    "rich-presence",
+    "claude-code",
+    "codex",
+    "opencode",
+    "t3-code",
+    "ai-agents"
+  ],
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "art": "node scripts/art.ts",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

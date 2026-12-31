@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      # The real thing: install the background service, see it run, remove it again.
+      - name: Service round trip
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo loginctl enable-linger "$USER"
+            export XDG_RUNTIME_DIR=/run/user/$(id -u)
+            for i in 1 2 3 4 5; do [ -S "$XDG_RUNTIME_DIR/systemd/private" ] && break; sleep 1; done
+          fi
+          node dist/cli.js install
+          for i in 1 2 3 4 5 6 7 8 9 10; do node dist/cli.js status && break; sleep 1; done
+          node dist/cli.js status
+          node dist/cli.js uninstall
+          sleep 2
+          if node dist/cli.js status; then echo "still running after uninstall"; exit 1; fi
