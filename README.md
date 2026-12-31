@@ -20,7 +20,8 @@
 You need [Node.js](https://nodejs.org) 22.13 or newer and the Discord desktop app.
 
 ```sh
-npx nowprompting install
+npm install -g github:bxnjxmin27/nowprompting
+nowprompting install
 ```
 
 It now runs in the background and starts when you log in. Start an agent and look at your Discord profile.
@@ -32,8 +33,6 @@ nowprompting pause       # stop sharing, `resume` continues
 nowprompting doctor      # something does not work?
 nowprompting uninstall
 ```
-
-Without a global install, put `npx` in front of these.
 
 ## What Discord sees
 

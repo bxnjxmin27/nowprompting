@@ -1,7 +1,7 @@
 // Draws every image in assets/: one animated GIF per agent and activity. Needs ffmpeg.
 import { Resvg } from "@resvg/resvg-js";
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const SIZE = 256;
 const FRAMES = 24;
@@ -117,6 +117,11 @@ function frame(scene: string, t: number, [light, dark]: [string, string]): strin
 
 const only = process.argv[2];
 mkdirSync(out, { recursive: true });
+if (!only || only === "icon") {
+  SCENES.icon = () => cursor({ y: 226, scale: 1.9 });
+  writeFileSync(`${out}icon.png`, new Resvg(frame("icon", 0, COLORS.agent!), { fitTo: { mode: "width", value: 1024 } }).render().asPng());
+  delete SCENES.icon;
+}
 for (const [agent, colors] of Object.entries(COLORS)) {
   if (only && only !== agent) continue;
   for (const scene of Object.keys(SCENES)) {
